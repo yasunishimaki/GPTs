@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>学会サイト画像収集</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Hiragino Sans', 'Meiryo', sans-serif;
+      background: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 40px 16px;
+    }
+
+    .card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+      padding: 36px 40px;
+      width: 100%;
+      max-width: 560px;
+    }
+
+    h1 {
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1a1a2e;
+      margin-bottom: 6px;
+    }
+
+    .subtitle {
+      font-size: 0.85rem;
+      color: #666;
+      margin-bottom: 28px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 6px;
+    }
+
+    .optional {
+      font-weight: 400;
+      color: #888;
+      font-size: 0.8rem;
+      margin-left: 6px;
+    }
+
+    input[type="text"],
+    textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1.5px solid #ddd;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      color: #222;
+      transition: border-color 0.2s;
+      outline: none;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    textarea:focus {
+      border-color: #4a6cf7;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 160px;
+      line-height: 1.6;
+    }
+
+    .field {
+      margin-bottom: 20px;
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: #888;
+      margin-top: 5px;
+    }
+
+    button {
+      width: 100%;
+      padding: 12px;
+      background: #4a6cf7;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      margin-top: 4px;
+    }
+
+    button:hover:not(:disabled) { background: #3a5ce5; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    /* ログエリア */
+    #log-area {
+      display: none;
+      margin-top: 24px;
+      border-top: 1px solid #eee;
+      padding-top: 20px;
+    }
+
+    .log-label {
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: #555;
+      margin-bottom: 8px;
+    }
+
+    #log-box {
+      background: #1e1e2e;
+      color: #c9d1d9;
+      border-radius: 8px;
+      padding: 14px 16px;
+      font-size: 0.8rem;
+      font-family: 'Consolas', 'Monaco', monospace;
+      line-height: 1.7;
+      max-height: 280px;
+      overflow-y: auto;
+      white-space: pre-wrap;
+      word-break: break-all;
+    }
+
+    /* ステータスバッジ */
+    #status-badge {
+      display: none;
+      margin-top: 16px;
+      padding: 10px 16px;
+      border-radius: 8px;
+      font-size: 0.875rem;
+      font-weight: 600;
+    }
+
+    #status-badge.success {
+      background: #e6f9f0;
+      color: #1a7a4a;
+    }
+
+    #status-badge.error {
+      background: #fff0f0;
+      color: #c0392b;
+    }
+
+    /* スピナー */
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #fff;
+      border-top-color: transparent;
+      border-radius: 50%;
+      animation: spin 0.7s linear infinite;
+      vertical-align: middle;
+      margin-right: 8px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>学会サイト画像収集</h1>
+    <p class="subtitle">収集済みのURLを貼り付けるだけで、年次大会の画像を自動収集してDriveに保存します。</p>
+
+    <div class="field">
+      <label for="gakkai-name">学会名（フォルダ名）<span style="color:#e74c3c">*</span></label>
+      <input type="text" id="gakkai-name" placeholder="例：日本循環器学会" />
+      <p class="hint">Drive内にこの名前でフォルダが作成されます。</p>
+    </div>
+
+    <div class="field">
+      <label for="url-list">URLリスト <span style="color:#e74c3c">*</span></label>
+      <textarea id="url-list" placeholder="https://www.jcs2024.jp/&#10;https://www.jcs2023.jp/&#10;https://www.jcs2022.jp/&#10;…（1行1件）"></textarea>
+      <p class="hint">Gemini等で収集したURLを1行1件で貼り付けてください。PDF・重複は自動スキップされます。</p>
+    </div>
+
+    <div class="field">
+      <label for="drive-url">
+        保存先 Google Drive フォルダURL
+        <span class="optional">（省略可）</span>
+      </label>
+      <input type="text" id="drive-url" placeholder="https://drive.google.com/drive/folders/..." />
+      <p class="hint">省略した場合はスクリプトプロパティの FOLDER_ID を使用します。</p>
+    </div>
+
+    <button id="run-btn" onclick="runCollection()">収集を開始する</button>
+
+    <div id="log-area">
+      <p class="log-label">実行ログ</p>
+      <div id="log-box"></div>
+    </div>
+
+    <div id="status-badge"></div>
+  </div>
+
+  <script>
+    function runCollection() {
+      const gakkaiName = document.getElementById('gakkai-name').value.trim();
+      const urlList    = document.getElementById('url-list').value.trim();
+      const driveUrl   = document.getElementById('drive-url').value.trim();
+
+      if (!gakkaiName) { alert('学会名を入力してください。'); return; }
+      if (!urlList)    { alert('URLリストを入力してください。'); return; }
+
+      const btn    = document.getElementById('run-btn');
+      const logBox = document.getElementById('log-box');
+      const badge  = document.getElementById('status-badge');
+
+      btn.disabled = true;
+      btn.innerHTML = '<span class="spinner"></span>収集中...';
+      document.getElementById('log-area').style.display = 'block';
+      logBox.textContent = '';
+      badge.style.display = 'none';
+
+      function appendLog(msg) {
+        logBox.textContent += msg + '\n';
+        logBox.scrollTop = logBox.scrollHeight;
+      }
+
+      const urlCount = urlList.split('\n').filter(l => l.trim().startsWith('http')).length;
+      appendLog(`▶ 開始: ${gakkaiName}（${urlCount} 件）`);
+      if (driveUrl) appendLog(`📁 保存先URL: ${driveUrl}`);
+
+      google.script.run
+        .withSuccessHandler(function(result) {
+          appendLog(result.log || '');
+          badge.style.display = 'block';
+          if (result.success) {
+            badge.className = 'success';
+            badge.textContent = '✅ 収集が完了しました。';
+          } else {
+            badge.className = 'error';
+            badge.textContent = '❌ エラーが発生しました。ログを確認してください。';
+          }
+          btn.disabled = false;
+          btn.textContent = '収集を開始する';
+        })
+        .withFailureHandler(function(err) {
+          appendLog('❌ 予期せぬエラー: ' + err.message);
+          badge.style.display = 'block';
+          badge.className = 'error';
+          badge.textContent = '❌ 実行に失敗しました: ' + err.message;
+          btn.disabled = false;
+          btn.textContent = '収集を開始する';
+        })
+        .runFromWebApp(gakkaiName, urlList, driveUrl);
+    }
+  </script>
+</body>
+</html>
