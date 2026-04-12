@@ -18,26 +18,14 @@ LOG_FILE = os.path.join(os.path.dirname(__file__), "update_log.txt")
 REQUEST_TIMEOUT = 15
 REQUEST_DELAY = 1.5
 
-# 列インデックス（1始まり）
-COL_NO        = 1
-COL_NAME      = 2
-COL_CATEGORY  = 3
-COL_START     = 4
-COL_END       = 5
-COL_STATUS    = 6   # 締切ステータス
-COL_SIZE      = 7
-COL_AREA      = 8
-COL_ORG       = 9
-COL_ORG_TYPE  = 10
-COL_AMOUNT    = 11
-COL_RATE      = 12
-COL_NOTES     = 13
-COL_URL       = 14
-COL_URL_ST    = 15  # URLステータス
-COL_CHECK_ST  = 16  # 内容確認ステータス
-COL_LAST_CHK  = 17  # 最終確認日
-COL_REG_DATE  = 18
-COL_REMARKS   = 19
+# 列インデックス（1始まり・新スキーマ）
+COL_RECORD_ID  = 1
+COL_NAME       = 2
+COL_KOUBO      = 9   # 公募状況
+COL_LAST_CHK   = 10  # 更新日
+COL_URL        = 28  # 公式URL
+COL_URL_ST     = 0   # 新スキーマにURLステータス列なし（備考欄に記録）
+COL_REMARKS    = 31  # 備考
 
 SCOPES = [
     "https://www.googleapis.com/auth/spreadsheets",
@@ -128,18 +116,20 @@ def run():
         if not name:
             continue
 
-        # 締切ステータス更新
-        end_date = row[COL_END - 1] if len(row) >= COL_END else ""
-        new_status = calc_deadline_status(end_date)
-        updates.append((row_num, COL_STATUS, new_status))
-
         # URL チェック
         url = row[COL_URL - 1] if len(row) >= COL_URL else ""
         url_status, detail = check_url(url)
-        updates.append((row_num, COL_URL_ST, url_status))
         updates.append((row_num, COL_LAST_CHK, today_str))
+        # 備考列にURLチェック結果を追記
+        remarks = row[COL_REMARKS - 1] if len(row) >= COL_REMARKS else ""
+        url_note = f"[URL:{url_status} {today_str}]"
+        # 既存のURLチェックメモを置換
+        import re
+        remarks_clean = re.sub(r'\[URL:.*?\]', '', str(remarks)).strip()
+        new_remarks = f"{remarks_clean} {url_note}".strip()
+        updates.append((row_num, COL_REMARKS, new_remarks))
 
-        write_log(f"  [{row_num}] {name[:20]} | 締切:{new_status} | URL:{url_status}({detail})")
+        write_log(f"  [{row_num}] {name[:20]} | URL:{url_status}({detail})")
         time.sleep(REQUEST_DELAY)
 
     # バッチ更新（API呼び出しを最小化）
