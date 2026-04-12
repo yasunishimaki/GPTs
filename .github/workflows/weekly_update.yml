@@ -1,0 +1,36 @@
+name: 助成金DB 週次更新
+
+on:
+  schedule:
+    - cron: '0 0 * * 1'  # 毎週月曜 9:00 JST (= 0:00 UTC)
+  workflow_dispatch:      # スマホ・PCから手動実行ボタン
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: リポジトリをチェックアウト
+        uses: actions/checkout@v4
+
+      - name: Python セットアップ
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+
+      - name: 依存ライブラリをインストール
+        run: pip install -r Documents/Desktop/Claude/jyoseikinDB/requirements.txt
+
+      - name: 助成金DB更新スクリプトを実行
+        env:
+          GOOGLE_CREDENTIALS: ${{ secrets.GOOGLE_CREDENTIALS }}
+          SPREADSHEET_ID: ${{ secrets.SPREADSHEET_ID }}
+        run: python Documents/Desktop/Claude/jyoseikinDB/joseikin_updater_sheets.py
+
+      - name: 実行ログをコミット（変更があれば）
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add Documents/Desktop/Claude/jyoseikinDB/update_log.txt || true
+          git diff --staged --quiet || git commit -m "chore: 週次URL・締切ステータス自動更新 $(date +'%Y-%m-%d')"
+          git push || true
