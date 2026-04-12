@@ -13,7 +13,7 @@ from google.oauth2.service_account import Credentials
 
 # ===== 設定 =====
 SPREADSHEET_ID = os.environ.get("SPREADSHEET_ID", "1ZpUAnUwJjNNZZqA32hh0imdo1RlI4wmi7mTx-C_VQAs")
-SHEET_NAME = "助成金マスター"
+SHEET_NAME = "DB"
 LOG_FILE = os.path.join(os.path.dirname(__file__), "update_log.txt")
 REQUEST_TIMEOUT = 15
 REQUEST_DELAY = 1.5
