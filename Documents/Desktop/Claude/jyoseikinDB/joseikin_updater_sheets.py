@@ -12,7 +12,7 @@ import gspread
 from google.oauth2.service_account import Credentials
 
 # ===== 設定 =====
-SPREADSHEET_ID = os.environ.get("SPREADSHEET_ID", "17IqZvpOZlczCcdMoBEo0T9L09C2r1Ovp")
+SPREADSHEET_ID = os.environ.get("SPREADSHEET_ID", "1ZpUAnUwJjNNZZqA32hh0imdo1RlI4wmi7mTx-C_VQAs")
 SHEET_NAME = "助成金マスター"
 LOG_FILE = os.path.join(os.path.dirname(__file__), "update_log.txt")
 REQUEST_TIMEOUT = 15
