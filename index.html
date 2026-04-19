@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>就活GPTリンク集</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <header class="hero">
+      <div class="hero__inner">
+        <p class="badge">Career Support GPTs</p>
+        <h1>就活GPTリンク集</h1>
+        <p class="lead">1ページでGPTを探して、必要ならリンク一覧をCSVでダウンロードできます。</p>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="toolbar" aria-label="フィルターとダウンロード">
+        <div class="toolbar__filter">
+          <label for="keyword-filter">キーワードで絞り込み</label>
+          <select id="keyword-filter"></select>
+        </div>
+
+        <button class="download-button" id="download-csv" type="button">CSVをダウンロード</button>
+      </section>
+
+      <p class="counter" id="result-counter" aria-live="polite"></p>
+      <section class="grid" id="gpt-grid"></section>
+    </main>
+
+    <script>
+      const gptList = [
+        { keyword: 'ガクチカ', name: 'ガクチカを作ろう１', url: 'https://chatgpt.com/g/g-68eb64d144fc819190ecbffaf5219f44' },
+        { keyword: 'ガクチカ', name: 'ガクチカを作ろう２', url: 'https://chatgpt.com/g/g-68ca51239f408191a757c5d549b0b88d' },
+        { keyword: '自己PR', name: '自己PRを作成しよう', url: 'https://chatgpt.com/g/g-68ca40c8f5a88191afff5f654ef36d83' },
+        { keyword: '自己PR', name: '自己PRを作成しよう（強みから作成）', url: 'https://chatgpt.com/g/g-68ca34de36048191a165d1a9ebb52e52' },
+        { keyword: '自己PR', name: '自己PR添削～整理してから考える', url: 'https://chatgpt.com/g/g-D56tiOmlc' },
+        { keyword: '志望動機', name: '動機作成面談', url: 'https://chatgpt.com/g/g-67a95eeef57c8191a1563bf9b1ddad72' },
+        { keyword: '志望動機', name: '志望動機作成', url: 'https://chatgpt.com/g/g-69e4804935308191bb396cb9601dfabf-es-zhi-wang-dong-ji-zuo-cheng' },
+        { keyword: '企業', name: '企業研究と選考対策', url: 'https://chatgpt.com/g/g-zQCZgBQU3' },
+        { keyword: '企業', name: '企業名から経営戦略と人材育成情報を収集', url: 'https://chatgpt.com/g/g-68c0d98ccb58819182dda660bd46bf29' },
+        { keyword: '文章構築', name: 'SDS法とPREP法に書き換える', url: 'https://chatgpt.com/g/g-68d6650456508191ae30ad4bb764ae06-sdsfa-toprepfa-nishu-kihuan-eru' },
+        { keyword: 'エピソード', name: '学ポタ（学業で伸びるポータブルスキル）発掘コーチ', url: 'https://chatgpt.com/g/g-68d54ae0f448819184ba9e7f79ac65e9-xue-hotafa-jue-koti' },
+        { keyword: 'エピソード', name: '就活用エピソード深堀', url: 'https://chatgpt.com/g/g-68dcd70350888191adb877d88aabf578' },
+        { keyword: 'GD・GW', name: '論理的思考力を高めるトレーニング', url: 'https://chatgpt.com/g/g-DHPYWjJvs-lun-li-de-si-kao-li-wogao-merutoreninku' },
+      ];
+
+      const filter = document.getElementById('keyword-filter');
+      const grid = document.getElementById('gpt-grid');
+      const counter = document.getElementById('result-counter');
+      const downloadButton = document.getElementById('download-csv');
+
+      function escapeHtml(value) {
+        return value
+          .replaceAll('&', '&amp;')
+          .replaceAll('<', '&lt;')
+          .replaceAll('>', '&gt;')
+          .replaceAll('"', '&quot;')
+          .replaceAll("'", '&#39;');
+      }
+
+      function renderCards(keyword = 'all') {
+        const visibleItems = keyword === 'all' ? gptList : gptList.filter((item) => item.keyword === keyword);
+
+        grid.innerHTML = visibleItems
+          .map(
+            (item) => `
+              <article class="card">
+                <p class="tag">${escapeHtml(item.keyword)}</p>
+                <h2>${escapeHtml(item.name)}</h2>
+                <a href="${escapeHtml(item.url)}" target="_blank" rel="noopener noreferrer">GPTを開く</a>
+              </article>
+            `,
+          )
+          .join('');
+
+        counter.textContent = `表示件数: ${visibleItems.length} / ${gptList.length}`;
+      }
+
+      function setupFilterOptions() {
+        const keywords = ['all', ...new Set(gptList.map((item) => item.keyword))];
+
+        filter.innerHTML = keywords
+          .map((keyword) => {
+            const label = keyword === 'all' ? 'すべて表示' : keyword;
+            return `<option value="${escapeHtml(keyword)}">${escapeHtml(label)}</option>`;
+          })
+          .join('');
+      }
+
+      function escapeCsv(value) {
+        return `"${String(value).replaceAll('"', '""')}"`;
+      }
+
+      function downloadCsvFile() {
+        const header = ['キーワード', 'GPT名', 'リンク'];
+        const rows = gptList.map((item) => [item.keyword, item.name, item.url]);
+        const csvContent = [header, ...rows].map((row) => row.map(escapeCsv).join(',')).join('\n');
+
+        const blob = new Blob([`\uFEFF${csvContent}`], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+
+        link.href = url;
+        link.download = 'shukatsu-gpt-links.csv';
+        document.body.append(link);
+        link.click();
+        link.remove();
+        URL.revokeObjectURL(url);
+      }
+
+      setupFilterOptions();
+      renderCards();
+
+      filter.addEventListener('change', (event) => {
+        renderCards(event.target.value);
+      });
+
+      downloadButton.addEventListener('click', downloadCsvFile);
+    </script>
+  </body>
+</html>

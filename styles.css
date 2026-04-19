@@ -1,0 +1,180 @@
+:root {
+  --bg: #f3f6ff;
+  --surface: #ffffff;
+  --text: #1e2438;
+  --muted: #5d6885;
+  --primary: #4b6bfb;
+  --primary-dark: #2e4dd8;
+  --ring: rgba(75, 107, 251, 0.25);
+  --border: #e4e9ff;
+  --shadow: 0 10px 30px rgba(31, 53, 120, 0.1);
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: "Hiragino Kaku Gothic ProN", "Yu Gothic", "Noto Sans JP", system-ui,
+    -apple-system, sans-serif;
+  color: var(--text);
+  background: radial-gradient(circle at top left, #dfe8ff, transparent 40%), var(--bg);
+}
+
+.hero {
+  padding: 56px 20px 30px;
+}
+
+.hero__inner {
+  max-width: 980px;
+  margin: 0 auto;
+}
+
+.badge {
+  display: inline-block;
+  margin: 0;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #e9edff;
+  color: var(--primary-dark);
+  font-size: 13px;
+  font-weight: 700;
+}
+
+h1 {
+  margin: 12px 0 8px;
+  font-size: clamp(30px, 5vw, 44px);
+}
+
+.lead {
+  margin: 0;
+  color: var(--muted);
+  font-size: 16px;
+}
+
+.container {
+  max-width: 980px;
+  margin: 0 auto;
+  padding: 0 20px 56px;
+}
+
+.toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: end;
+  gap: 12px;
+  margin: 24px 0 10px;
+  padding: 16px;
+  border-radius: 14px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.toolbar__filter {
+  display: grid;
+  gap: 8px;
+}
+
+.toolbar label {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+select {
+  appearance: none;
+  border: 1px solid #c8d3ff;
+  border-radius: 10px;
+  padding: 10px 14px;
+  min-width: 180px;
+  background: #fff;
+  font-size: 14px;
+}
+
+.download-button {
+  border: none;
+  border-radius: 10px;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  padding: 10px 14px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.counter {
+  margin: 0 0 16px;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+select:focus-visible,
+.download-button:focus-visible,
+.card a:focus-visible {
+  outline: 3px solid var(--ring);
+  outline-offset: 2px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+  gap: 16px;
+}
+
+.card {
+  display: grid;
+  gap: 12px;
+  align-content: start;
+  padding: 18px;
+  border-radius: 16px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+}
+
+.tag {
+  justify-self: start;
+  margin: 0;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--primary-dark);
+  background: #eef2ff;
+  border-radius: 999px;
+  padding: 4px 10px;
+}
+
+h2 {
+  margin: 0;
+  font-size: 18px;
+  line-height: 1.45;
+}
+
+.card a {
+  justify-self: start;
+  text-decoration: none;
+  color: #fff;
+  background: linear-gradient(135deg, var(--primary), var(--primary-dark));
+  padding: 10px 14px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+}
+
+.card a:hover,
+.download-button:hover {
+  filter: brightness(1.05);
+}
+
+@media (max-width: 640px) {
+  .toolbar {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  select,
+  .download-button {
+    width: 100%;
+  }
+}
