@@ -1,8 +1,5 @@
 import { useState, useRef, useEffect } from "react";
 
-// ============================================================
-// ステップ定義（レベル別）
-// ============================================================
 const STEPS = {
   1: [
     { id: "situation", label: "現状整理", placeholder: "現状をどう捉えますか？\n例）売上低下の背景・外部環境・前提条件など" },
@@ -25,9 +22,6 @@ const STEPS = {
   ],
 };
 
-// ============================================================
-// 問題ライブラリ（ここに追加するだけで反映）
-// ============================================================
 const CASE_LIBRARY = [
   {
     id: 1, level: 1, industry: "カフェ", title: "売上低下の原因分析",
@@ -85,9 +79,6 @@ const LEVEL_CONFIG = {
   3: { label: "Level 3", sublabel: "コンサルタント思考", color: "#f472b6", bg: "rgba(244,114,182,0.12)", timeLimit: 15 * 60 },
 };
 
-// ============================================================
-// API
-// ============================================================
 async function callClaude(systemPrompt, userMessage, apiKey) {
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
@@ -111,7 +102,6 @@ async function callClaude(systemPrompt, userMessage, apiKey) {
 
 function buildFeedbackPrompt(caseItem) {
   const level = caseItem.level;
-
   const levelNote = level === 1
     ? `【重要】この回答はアプリが用意した3ステップ（現状整理→課題特定→解決策）に沿って入力されています。
 - 「ステップで整理できた」「構造化できた」は当然のことなので絶対に褒めないでください
@@ -127,25 +117,20 @@ function buildFeedbackPrompt(caseItem) {
 - 仮説の鋭さ・提言の独自性・実行計画の具体性を特に重視してください
 - 評価軸：${caseItem.evaluationFocus.join("、")}`;
 
-  const toneNote = `【フィードバックの姿勢】
-就活生・学生が対象です。やる気が出るよう、褒める点6：改善点4の割合で伝えてください。
-- good_pointsは必ず3つ、各ステップの中身を具体的に褒めてください
-- improvement_pointsは最大2つに絞り「〜するともっとよくなる」という前向きな表現にしてください
-- next_adviceは励ましの言葉で締めてください`;
-
-  const interviewTipNote = `【面接本番アドバイス】
-interview_tipには、この回答内容をもとに「面接で口頭で答えるなら結論ファーストでこのように答えるとよい」という例文を1〜2文で生成してください。
-例：「面接では『私は〇〇が主因だと考えます。理由は△△と□□の2点です。』と最初に述べてから説明すると印象が良くなります。」`;
-
   return `あなたはビジネスケース面接のコーチです。学生が次も頑張りたくなるフィードバックをしてください。
 
 【ケース問題】${caseItem.question}
 
 ${levelNote}
 
-${toneNote}
+【フィードバックの姿勢】
+就活生・学生が対象です。やる気が出るよう、褒める点6：改善点4の割合で伝えてください。
+- good_pointsは必ず3つ、各ステップの中身を具体的に褒めてください
+- improvement_pointsは最大2つに絞り「〜するともっとよくなる」という前向きな表現にしてください
+- next_adviceは励ましの言葉で締めてください
 
-${interviewTipNote}
+【面接本番アドバイス】
+interview_tipには、この回答内容をもとに「面接で口頭で答えるなら結論ファーストでこのように答えるとよい」という例文を1〜2文で生成してください。
 
 以下のJSON形式のみで回答してください（コードブロック不要）：
 {
@@ -168,9 +153,6 @@ ${interviewTipNote}
 evaluationFocusに含まれない評価軸は 0 にしてください。`;
 }
 
-// ============================================================
-// 小コンポーネント
-// ============================================================
 function LevelBadge({ level, size = "sm" }) {
   const cfg = LEVEL_CONFIG[level];
   return (
@@ -251,9 +233,6 @@ function StepNav({ steps, currentIdx, answers, color, onSelect }) {
   );
 }
 
-// ============================================================
-// Main App
-// ============================================================
 export default function App() {
   const envKey = typeof import.meta !== "undefined" ? (import.meta.env?.VITE_ANTHROPIC_API_KEY || "") : "";
   const [screen, setScreen] = useState(envKey ? "home" : "apikey");
@@ -303,7 +282,6 @@ export default function App() {
       setFeedback(parsed);
       setScreen("feedback");
     } catch (e) {
-      console.error("feedback error:", e);
       alert("フィードバック生成に失敗しました。\n" + (e?.message || String(e)));
     } finally {
       setLoading(false);
@@ -503,7 +481,6 @@ export default function App() {
 
           <div style={{ display: "flex", gap: 14, alignItems: "flex-start" }}>
             <StepNav steps={steps} currentIdx={currentStepIdx} answers={stepAnswers} color={cfg.color} onSelect={setCurrentStepIdx} />
-
             <div style={{ flex: 1, minWidth: 0 }}>
               <div style={{ ...S.card, borderColor: cfg.color, marginBottom: 12 }}>
                 <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 10 }}>
@@ -535,7 +512,6 @@ export default function App() {
                   </div>
                 </div>
               </div>
-
               <button
                 onClick={submitAnswer}
                 disabled={!allFilled || loading}
@@ -547,11 +523,7 @@ export default function App() {
                   opacity: loading ? 0.75 : 1,
                 }}
               >
-                {loading
-                  ? "AIが分析中..."
-                  : allFilled
-                  ? "全ステップ完了 → AIフィードバックを受ける"
-                  : `残り ${steps.length - filledCount} ステップを入力してください`}
+                {loading ? "AIが分析中..." : allFilled ? "全ステップ完了 → AIフィードバックを受ける" : `残り ${steps.length - filledCount} ステップを入力してください`}
               </button>
             </div>
           </div>
@@ -576,35 +548,29 @@ export default function App() {
               もう一度挑戦
             </button>
           </div>
-
           <div style={{ fontSize: 11, color: cfg.color, fontWeight: 700, letterSpacing: "0.1em", marginBottom: 6 }}>FEEDBACK REPORT</div>
           <div style={{ fontSize: 14, color: "#64748b", marginBottom: 20 }}>{selectedCase.title}</div>
-
           <div style={{ ...S.card, borderColor: cfg.color, textAlign: "center", marginBottom: 16 }}>
             <div style={{ fontSize: 12, color: "#64748b", marginBottom: 4 }}>総合スコア</div>
             <div style={{ fontSize: 52, fontWeight: 900, color: cfg.color, lineHeight: 1 }}>{totalScore}</div>
             <div style={{ fontSize: 16, color: "#475569" }}>/ {maxScore}</div>
           </div>
-
           <div style={{ ...S.card, marginBottom: 14 }}>
             <div style={S.cardTitle}>評価詳細</div>
             {evalAxes.map(ax => <ScoreBar key={ax} label={ax} value={feedback.scores?.[ax] || 0} color={cfg.color} />)}
           </div>
-
           <div style={{ ...S.card, marginBottom: 14 }}>
             <div style={S.cardTitle}>👍 良かった点</div>
             {(feedback.good_points || []).map((p, i, arr) => (
               <div key={i} style={{ fontSize: 14, color: "#94a3b8", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid #0f172a" : "none", lineHeight: 1.6 }}>{p}</div>
             ))}
           </div>
-
           <div style={{ ...S.card, marginBottom: 14 }}>
             <div style={S.cardTitle}>🔧 改善ポイント</div>
             {(feedback.improvement_points || []).map((p, i, arr) => (
               <div key={i} style={{ fontSize: 14, color: "#94a3b8", padding: "8px 0", borderBottom: i < arr.length - 1 ? "1px solid #0f172a" : "none", lineHeight: 1.6 }}>{p}</div>
             ))}
           </div>
-
           <div style={{ ...S.card, marginBottom: 14 }}>
             <div style={S.cardTitle}>📋 モデル回答の骨子</div>
             {(feedback.model_outline || []).map((p, i, arr) => (
@@ -614,19 +580,16 @@ export default function App() {
               </div>
             ))}
           </div>
-
           <div style={{ ...S.card, borderColor: cfg.color, marginBottom: 14 }}>
             <div style={S.cardTitle}>🎯 次回への一言</div>
             <div style={{ fontSize: 15, color: "#e2e8f0", lineHeight: 1.7, fontStyle: "italic" }}>"{feedback.next_advice}"</div>
           </div>
-
           {feedback.interview_tip && (
             <div style={{ ...S.card, borderColor: "#f59e0b", background: "rgba(245,158,11,0.06)", marginBottom: 14 }}>
               <div style={{ ...S.cardTitle, color: "#f59e0b" }}>💬 面接本番アドバイス｜結論ファーストで答えるなら</div>
               <div style={{ fontSize: 14, color: "#fcd34d", lineHeight: 1.8 }}>{feedback.interview_tip}</div>
             </div>
           )}
-
           <details style={{ ...S.card, marginBottom: 28 }}>
             <summary style={{ cursor: "pointer", fontSize: 13, color: "#475569", userSelect: "none" }}>提出した回答をステップ別に確認する</summary>
             <div style={{ marginTop: 14, display: "flex", flexDirection: "column", gap: 14 }}>
@@ -651,9 +614,6 @@ export default function App() {
   return null;
 }
 
-// ============================================================
-// STYLES
-// ============================================================
 const S = {
   root: {
     minHeight: "100vh",
