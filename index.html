@@ -1,0 +1,1033 @@
+<!DOCTYPE html><html lang="ja" style="--accent: #b14b2c; --paper: #f4efe6; --paper-2: #ece5d6; --paper-3: #e2d9c5; --ink: #1a1714; --ink-2: #3a342c; --ink-3: #6b6359; --rule: #cfc6b3; --rule-2: #bdb39e;"><head>
+
+
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>就活GPTs ／ 索引</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin="">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;500;600;700&amp;family=Noto+Sans+JP:wght@300;400;500;600;700&amp;family=JetBrains+Mono:wght@400;500;600&amp;display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper:#f4efe6;
+    --paper-2:#ece5d6;
+    --paper-3:#e2d9c5;
+    --ink:#1a1714;
+    --ink-2:#3a342c;
+    --ink-3:#6b6359;
+    --rule:#cfc6b3;
+    --rule-2:#bdb39e;
+    --accent:#b14b2c;        /* 柿色 / persimmon */
+    --accent-soft:#d97a55;
+    --accent-bg:#f3e0d4;
+    --shadow: 0 1px 0 rgba(26,23,20,.04), 0 12px 28px -18px rgba(26,23,20,.25);
+    --serif: "Noto Serif JP", "Hiragino Mincho ProN", "Yu Mincho", serif;
+    --sans:  "Noto Sans JP", "Hiragino Kaku Gothic ProN", "Yu Gothic", sans-serif;
+    --mono:  "JetBrains Mono", ui-monospace, monospace;
+    --pad: 22px;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--paper);color:var(--ink);font-family:var(--sans);-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;}
+  a{color:inherit}
+  button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+  ::selection{background:var(--accent);color:var(--paper)}
+
+  /* Subtle paper grain */
+  body::before{
+    content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+    background-image:
+      radial-gradient(rgba(26,23,20,.04) 1px, transparent 1px),
+      radial-gradient(rgba(26,23,20,.025) 1px, transparent 1px);
+    background-size: 3px 3px, 7px 7px;
+    background-position: 0 0, 1px 2px;
+    mix-blend-mode: multiply;
+    opacity:.6;
+  }
+
+  /* ===== Layout shell ===== */
+  .shell{
+    display:grid;
+    grid-template-columns: 280px minmax(0,1fr);
+    max-width: 1280px;
+    margin: 0 auto;
+    position:relative;
+    z-index:1;
+  }
+  @media (max-width: 900px){
+    .shell{grid-template-columns: 1fr;}
+    .sidebar{position:static !important;height:auto !important;border-right:0 !important;border-bottom:1px solid var(--rule);}
+  }
+
+  /* ===== Sidebar ===== */
+  .sidebar{
+    position:sticky; top:0; align-self:start;
+    height:100vh;
+    border-right:1px solid var(--rule);
+    padding: 36px 28px 24px;
+    display:flex; flex-direction:column; gap:24px;
+    overflow-y:auto;
+  }
+  .brand{
+    display:flex; flex-direction:column; gap:6px;
+    padding-bottom:18px; border-bottom:1px solid var(--rule);
+  }
+  .brand .mark{
+    display:flex;align-items:center;gap:10px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase;
+    color:var(--ink-3);
+  }
+  .brand .mark .dot{width:8px;height:8px;background:var(--accent);border-radius:0; transform:rotate(45deg);}
+  .brand h1{
+    margin:0; font-family:var(--serif); font-weight:600;
+    font-size:26px; line-height:1.2; letter-spacing:.01em;
+  }
+  .brand .sub{
+    font-size:12px;color:var(--ink-3); margin-top:2px;
+    font-feature-settings:"palt";
+  }
+
+  .nav-title{
+    font-family:var(--mono); font-size:10px; letter-spacing:.22em; text-transform:uppercase;
+    color:var(--ink-3); margin-bottom:8px;
+  }
+  .cats{display:flex;flex-direction:column;gap:2px;}
+  .cat-row{
+    display:grid; grid-template-columns: 22px 1fr auto; align-items:baseline;
+    gap:10px; padding:8px 8px; border-radius:2px;
+    cursor:pointer; transition:background .15s;
+    font-size:14px;
+  }
+  .cat-row:hover{background:var(--paper-2)}
+  .cat-row.active{background:var(--paper-3);}
+  .cat-row .num{font-family:var(--mono); font-size:11px; color:var(--ink-3); display:inline-flex; align-items:center; gap:6px;}
+  .cat-row .num .cdot{width:7px;height:7px;border-radius:50%; background:var(--rule-2);}
+  .cat-row .name{font-family:var(--serif); font-weight:500;}
+  .cat-row.active .name{color:var(--accent)}
+  .cat-row .count{font-family:var(--mono); font-size:11px; color:var(--ink-3)}
+
+  .legend{
+    margin-top:auto; padding-top:18px; border-top:1px solid var(--rule);
+    font-family:var(--mono); font-size:10px; line-height:1.7;
+    color:var(--ink-3); letter-spacing:.06em;
+  }
+  .legend kbd{
+    display:inline-block; padding:1px 5px; border:1px solid var(--rule-2); border-radius:3px;
+    background:var(--paper); font-family:var(--mono); font-size:10px; color:var(--ink-2);
+  }
+
+  /* ===== Main ===== */
+  .main{padding: 28px 40px 80px;}
+  @media (max-width: 700px){ .main{padding:20px;} }
+
+  .topbar{
+    display:flex; align-items:center; gap:12px; flex-wrap:wrap;
+    padding-bottom:16px; border-bottom:1px solid var(--rule);
+  }
+  .search{
+    flex:1; min-width:240px;
+    display:flex; align-items:center; gap:10px;
+    padding:10px 14px; background:var(--paper);
+    border:1px solid var(--rule-2); border-radius:2px;
+  }
+  .search:focus-within{border-color:var(--ink); box-shadow:0 0 0 3px rgba(177,75,44,.12)}
+  .search svg{width:14px;height:14px;color:var(--ink-3); flex-shrink:0}
+  .search input{
+    border:0; outline:0; background:transparent; flex:1;
+    font:14px var(--sans); color:var(--ink);
+  }
+  .search .kbd{font-family:var(--mono); font-size:10px; color:var(--ink-3); border:1px solid var(--rule-2); padding:1px 5px; border-radius:3px}
+
+  .toggle-group{display:inline-flex; border:1px solid var(--rule-2); border-radius:2px; overflow:hidden}
+  .toggle-group button{
+    padding:8px 12px; font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    color:var(--ink-3); background:var(--paper);
+  }
+  .toggle-group button + button{border-left:1px solid var(--rule-2)}
+  .toggle-group button.on{background:var(--ink); color:var(--paper)}
+
+  .sort-pill{
+    padding:8px 12px; border:1px solid var(--rule-2); border-radius:2px; background:var(--paper);
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase; color:var(--ink-3);
+    display:inline-flex; align-items:center; gap:6px;
+  }
+  .sort-pill .label{color:var(--ink)}
+
+  /* Header masthead */
+  .masthead{
+    padding: 36px 0 28px;
+    display:grid; grid-template-columns: 1fr auto; align-items:end; gap:24px;
+    border-bottom:2px solid var(--ink);
+    margin-bottom:28px;
+  }
+  .masthead .eyebrow{
+    font-family:var(--mono); font-size:11px; letter-spacing:.24em; text-transform:uppercase;
+    color:var(--accent); margin-bottom:10px;
+  }
+  .masthead h2{
+    font-family:var(--serif); font-weight:600; font-size:48px; line-height:1.05; margin:0;
+    letter-spacing:-.005em;
+    font-feature-settings:"palt";
+  }
+  .masthead h2 em{
+    font-style:normal; color:var(--accent);
+    border-bottom: 4px solid var(--accent); padding-bottom:2px;
+  }
+  .masthead .meta{
+    text-align:right; font-family:var(--mono); font-size:11px; color:var(--ink-3); line-height:1.7;
+  }
+  .masthead .meta b{color:var(--ink); font-weight:500; font-size:13px;}
+
+  /* Filter chips */
+  .chips{display:flex; flex-wrap:wrap; gap:6px; margin-bottom:24px;}
+  .chip{
+    padding:6px 12px; border:1px solid var(--rule-2); border-radius:99px; background:transparent;
+    font-size:12px; color:var(--ink-2); display:inline-flex; align-items:center; gap:6px;
+    transition:all .15s;
+  }
+  .chip:hover{border-color:var(--ink-2)}
+  .chip.on{background:var(--ink); color:var(--paper); border-color:var(--ink)}
+  .chip .n{font-family:var(--mono); font-size:10px; opacity:.7}
+  .chip .cdot{width:7px;height:7px;border-radius:50%; background:var(--rule-2); display:inline-block; margin-right:2px;}
+
+  /* ===== List view (default) ===== */
+  .section{margin-bottom:48px;}
+  .sec-head{
+    display:grid; grid-template-columns: auto 1fr auto; gap:16px; align-items:baseline;
+    padding-bottom:10px; margin-bottom:14px;
+    border-bottom:1px solid var(--rule);
+  }
+  .sec-head .pre{font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.16em; text-transform:uppercase}
+  .sec-head h3{margin:0; font-family:var(--serif); font-weight:600; font-size:24px; letter-spacing:.01em;}
+  .sec-head .cnt{font-family:var(--mono); font-size:11px; color:var(--ink-3);}
+
+  .cards{display:flex; flex-direction:column;}
+  .card{
+    display:grid;
+    grid-template-columns: 60px 1fr auto;
+    gap:24px; align-items:start;
+    padding:20px 8px;
+    border-bottom:1px solid var(--rule);
+    transition: background .15s;
+    position:relative;
+  }
+  .card:hover{background:rgba(255,255,255,.4)}
+  .card:hover .open-btn{background:var(--accent); color:var(--paper); border-color:var(--accent)}
+  .card .num{
+    font-family:var(--serif); font-weight:500; font-size:34px; line-height:1; color:var(--ink);
+    letter-spacing:-.02em;
+    display:flex; flex-direction:column; align-items:flex-start;
+  }
+  .card .num small{
+    display:block; font-family:var(--mono); font-size:9px; color:var(--ink-3);
+    letter-spacing:.18em; margin-top:6px; text-transform:uppercase;
+  }
+  .card .body{min-width:0}
+  .card .title{
+    font-family:var(--serif); font-size:19px; font-weight:600; line-height:1.35; margin:0 0 6px;
+    letter-spacing:.005em;
+  }
+  .card .desc{
+    color:var(--ink-2); font-size:13.5px; line-height:1.75; margin:0;
+    max-width: 62ch;
+    font-feature-settings:"palt";
+  }
+  .card .tagline{
+    display:flex; gap:10px; flex-wrap:wrap; margin-top:10px;
+    font-family:var(--mono); font-size:10.5px; color:var(--ink-3); letter-spacing:.05em;
+  }
+  .card .tagline .tag{
+    display:inline-flex; align-items:center; gap:5px;
+    padding:2px 8px; background:var(--paper-2); border-radius:99px;
+  }
+  .card .tagline .tag .sw{width:7px;height:7px;border-radius:50%;background:var(--accent)}
+  /* Category swatches — high specificity so they override the base .sw rule */
+  .card .tagline .tag .sw[data-cat="ガクチカ"]   { background:#b14b2c; } /* 柿 */
+  .card .tagline .tag .sw[data-cat="自己PR"]     { background:#5b6e3d; } /* 抹茶 */
+  .card .tagline .tag .sw[data-cat="志望動機"]   { background:#3a6b8c; } /* 藍 */
+  .card .tagline .tag .sw[data-cat="企業"]       { background:#c08a2e; } /* 琥珀 */
+  .card .tagline .tag .sw[data-cat="文章構築"]   { background:#7a4a8c; } /* 菖蒲 */
+  .card .tagline .tag .sw[data-cat="エピソード"] { background:#a84a6a; } /* 撫子 */
+  .card .tagline .tag .sw[data-cat="GD・GW"]     { background:#2f6b5e; } /* 青磁 */
+
+  .cdot[data-cat="ガクチカ"]   { background:#b14b2c; }
+  .cdot[data-cat="自己PR"]     { background:#5b6e3d; }
+  .cdot[data-cat="志望動機"]   { background:#3a6b8c; }
+  .cdot[data-cat="企業"]       { background:#c08a2e; }
+  .cdot[data-cat="文章構築"]   { background:#7a4a8c; }
+  .cdot[data-cat="エピソード"] { background:#a84a6a; }
+  .cdot[data-cat="GD・GW"]     { background:#2f6b5e; }
+
+  .hdot{display:inline-block; width:12px; height:12px; border-radius:50%; background:var(--rule-2); vertical-align:middle; margin-right:12px; transform:translateY(-2px);}
+  .hdot[data-cat="ガクチカ"]   { background:#b14b2c; }
+  .hdot[data-cat="自己PR"]     { background:#5b6e3d; }
+  .hdot[data-cat="志望動機"]   { background:#3a6b8c; }
+  .hdot[data-cat="企業"]       { background:#c08a2e; }
+  .hdot[data-cat="文章構築"]   { background:#7a4a8c; }
+  .hdot[data-cat="エピソード"] { background:#a84a6a; }
+  .hdot[data-cat="GD・GW"]     { background:#2f6b5e; }
+  .card .actions{
+    display:flex; align-items:center; gap:6px;
+  }
+  .icon-btn{
+    width:34px; height:34px; display:inline-flex; align-items:center; justify-content:center;
+    border:1px solid transparent; border-radius:2px; color:var(--ink-3); transition: all .15s;
+  }
+  .icon-btn:hover{border-color:var(--rule-2); color:var(--ink); background:var(--paper)}
+  .icon-btn.fav.on{color:var(--accent)}
+  .icon-btn svg{width:16px;height:16px}
+  .open-btn{
+    display:inline-flex; align-items:center; gap:8px;
+    padding:9px 14px; background:var(--paper); color:var(--ink);
+    border:1px solid var(--ink); border-radius:2px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.12em; text-transform:uppercase;
+    transition: all .15s;
+    white-space:nowrap;
+  }
+  .open-btn svg{width:11px;height:11px}
+
+  @media (max-width: 700px){
+    .card{grid-template-columns: 44px 1fr; gap:14px;}
+    .card .num{font-size:26px;}
+    .card .actions{grid-column: 1 / -1; justify-content:flex-end; margin-top:6px;}
+  }
+
+  /* ===== Grid view ===== */
+  .grid-view .section .cards{
+    display:grid; grid-template-columns: repeat(auto-fill, minmax(280px,1fr));
+    gap:14px;
+  }
+  .grid-view .card{
+    grid-template-columns: 1fr; gap:14px; padding:20px;
+    border:1px solid var(--rule); border-radius:2px;
+    background:rgba(255,255,255,.35);
+  }
+  .grid-view .card .actions{ position:absolute; top:14px; right:14px;}
+  .grid-view .card .num{flex-direction:row; align-items:baseline; gap:8px;}
+  .grid-view .card .num small{margin-top:0;}
+  .grid-view .card .desc{font-size:13px;-webkit-line-clamp:3; display:-webkit-box; -webkit-box-orient:vertical; overflow:hidden;}
+  .grid-view .card .open-btn{width:fit-content; margin-top:4px;}
+
+  /* Empty state */
+  .empty{
+    text-align:center; padding: 80px 20px; color:var(--ink-3);
+    font-family:var(--serif); font-size:18px;
+  }
+  .empty small{display:block; margin-top:8px; font-family:var(--mono); font-size:11px; letter-spacing:.1em;}
+
+  /* Footer */
+  .footer{
+    margin-top:60px; padding-top:24px; border-top:1px solid var(--rule);
+    display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap;
+    font-family:var(--mono); font-size:10.5px; color:var(--ink-3); letter-spacing:.08em;
+  }
+
+  /* Tweaks panel */
+  .tweaks{
+    position:fixed; right:18px; bottom:18px; z-index:50;
+    width:280px; background:var(--paper); border:1px solid var(--ink-2);
+    box-shadow: 0 18px 40px -16px rgba(0,0,0,.35);
+    display:none; flex-direction:column;
+    font-family:var(--sans);
+  }
+  .tweaks.open{display:flex}
+  .tweaks header{
+    padding:12px 14px; border-bottom:1px solid var(--ink-2);
+    display:flex; justify-content:space-between; align-items:center;
+    background:var(--ink); color:var(--paper);
+  }
+  .tweaks header h4{margin:0; font-family:var(--mono); font-size:11px; letter-spacing:.18em; text-transform:uppercase}
+  .tweaks .body{padding:14px; display:flex; flex-direction:column; gap:14px;}
+  .tweaks .row{display:flex; flex-direction:column; gap:6px;}
+  .tweaks .row label{font-family:var(--mono); font-size:10px; color:var(--ink-3); letter-spacing:.14em; text-transform:uppercase}
+  .tweaks .seg{display:flex; border:1px solid var(--rule-2); border-radius:2px; overflow:hidden}
+  .tweaks .seg button{flex:1; padding:6px 8px; font-size:11px; background:var(--paper); color:var(--ink-2)}
+  .tweaks .seg button.on{background:var(--ink); color:var(--paper)}
+  .tweaks .seg button + button{border-left:1px solid var(--rule-2)}
+  .swatches{display:flex; gap:6px;}
+  .swatches button{width:24px;height:24px;border-radius:50%; border:2px solid transparent; padding:0;}
+  .swatches button.on{border-color:var(--ink)}
+
+  /* Density modes */
+  body.compact .card{padding:12px 8px;}
+  body.compact .card .desc{font-size:12.5px}
+  body.compact .card .num{font-size:26px}
+  body.compact .section{margin-bottom:32px;}
+
+  body.no-serif .brand h1,
+  body.no-serif .masthead h2,
+  body.no-serif .sec-head h3,
+  body.no-serif .card .title,
+  body.no-serif .cat-row .name,
+  body.no-serif .empty{font-family:var(--sans); font-weight:600;}
+  body.no-serif .card .num{font-family:var(--sans); font-weight:600;}
+
+  /* Toast */
+  .toast{
+    position:fixed; left:50%; bottom:30px; transform:translateX(-50%) translateY(20px);
+    background:var(--ink); color:var(--paper); padding:10px 16px; border-radius:2px;
+    font-family:var(--mono); font-size:11px; letter-spacing:.1em; text-transform:uppercase;
+    opacity:0; transition: all .25s; z-index:60; pointer-events:none;
+  }
+  .toast.show{opacity:1; transform:translateX(-50%) translateY(0);}
+</style>
+</head>
+<body class="no-serif" data-cc-id="cc-1" style="background-color: rgb(236, 234, 219); font-family: &quot;Yu Gothic&quot;; cursor: crosshair;">
+  <div class="shell">
+    <!-- ============== SIDEBAR ============== -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="mark"><span class="dot"></span><span>Shukatsu / GPTs Index</span></div>
+        <h1>就活GPTs<br>索引</h1>
+        <div class="sub">就活で使えるカスタムGPTを、見やすくひとまとめに。</div>
+      </div>
+
+      <div>
+        <div class="nav-title">Categories</div>
+        <div class="cats" id="catNav"><div class="cat-row active"><span class="num">00</span><span class="name">All Entries</span><span class="count">13</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="ガクチカ"></span>01</span><span class="name">ガクチカ</span><span class="count">2</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="自己PR"></span>02</span><span class="name">自己PR</span><span class="count">3</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="志望動機"></span>03</span><span class="name">志望動機</span><span class="count">2</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="企業"></span>04</span><span class="name">企業</span><span class="count">2</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="文章構築"></span>05</span><span class="name">文章構築</span><span class="count">1</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="エピソード"></span>06</span><span class="name">エピソード</span><span class="count">2</span></div><div class="cat-row"><span class="num"><span class="cdot" data-cat="GD・GW"></span>07</span><span class="name">GD・GW</span><span class="count">1</span></div></div>
+      </div>
+
+      <div class="legend">
+        <div>★ FAVORITE — 保存（端末内）</div>
+        <div>⌘+K / Ctrl+K — 検索</div>
+        <div>J / K — 上下移動</div>
+        <div>G — 表示切替</div>
+      </div>
+    </aside>
+
+    <!-- ============== MAIN ============== -->
+    <main class="main" id="main" data-cc-id="cc-31">
+      <header class="masthead">
+        <div>
+          <div class="eyebrow">Vol.01 ／ 2026 春 — Curated for Job Hunting</div>
+          <h2 data-cc-id="cc-2">頭の中を、<em>整える</em>ための<br>13本のGPT。</h2>
+        </div>
+        <div class="meta">
+          <div><b id="metaCount">13</b> entries</div>
+          <div><b>7</b> categories</div>
+          <div>Updated 2026.04</div>
+        </div>
+      </header>
+
+      <div class="topbar" data-cc-id="cc-3">
+        <label class="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-3.5-3.5"></path></svg>
+          <input id="search" type="text" placeholder="名前・説明・カテゴリで絞り込み…">
+          <span class="kbd" id="searchKbd">Ctrl K</span>
+        </label>
+        <div class="toggle-group" id="viewToggle">
+          <button data-view="list" class="on">List</button>
+          <button data-view="grid">Grid</button>
+        </div>
+        <button class="sort-pill" id="favOnlyBtn" style="background: var(--paper); color: var(--ink-3);">
+          <span>★</span><span class="label" data-cc-id="cc-4">Favorites Only</span>
+        </button>
+        <button class="sort-pill" id="tweaksBtn" data-cc-id="cc-22">
+          <span class="label" data-cc-id="cc-23">Tweaks</span>
+        </button>
+      </div>
+
+      <div class="chips" id="chips" data-cc-id="cc-6"><button class="chip on">すべて <span class="n">13</span></button><button class="chip"><span class="cdot" data-cat="ガクチカ"></span>ガクチカ <span class="n">2</span></button><button class="chip"><span class="cdot" data-cat="自己PR"></span>自己PR <span class="n">3</span></button><button class="chip"><span class="cdot" data-cat="志望動機"></span>志望動機 <span class="n">2</span></button><button class="chip"><span class="cdot" data-cat="企業"></span>企業 <span class="n">2</span></button><button class="chip"><span class="cdot" data-cat="文章構築"></span>文章構築 <span class="n">1</span></button><button class="chip" data-cc-id="cc-5"><span class="cdot" data-cat="エピソード"></span>エピソード <span class="n">2</span></button><button class="chip"><span class="cdot" data-cat="GD・GW"></span>GD・GW <span class="n">1</span></button></div>
+
+      <div id="content"><section class="section" data-screen-label="01 ガクチカ" data-cc-id="cc-20">
+      <div class="sec-head" data-cc-id="cc-21">
+        <span class="pre">Cat 01</span>
+        <h3><span class="hdot" data-cat="ガクチカ"></span>ガクチカ</h3>
+        <span class="cnt">2 / 2</span>
+      </div>
+      <div class="cards"><article class="card" data-no="01" data-cc-id="cc-19">
+    <div class="num">01<small>No.</small></div>
+    <div class="body">
+      <h4 class="title" data-cc-id="cc-18">ガクチカを作ろう１</h4>
+      <p class="desc">経験の棚卸しから、エントリーシートや面接で使いやすい形に整理したい方向けです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="ガクチカ"></span>ガクチカ</span>
+        <span class="tag">#棚卸し</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68eb64d144fc819190ecbffaf5219f44" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article><article class="card" data-no="02">
+    <div class="num">02<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">ガクチカを作ろう２</h4>
+      <p class="desc">別の切り口で内容を深掘りし、具体性や説得力を高めたいときに使いやすいGPTです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="ガクチカ"></span>ガクチカ</span>
+        <span class="tag">#深掘り</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68ca51239f408191a757c5d549b0b88d" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section><section class="section" data-screen-label="02 自己PR">
+      <div class="sec-head">
+        <span class="pre">Cat 02</span>
+        <h3><span class="hdot" data-cat="自己PR"></span>自己PR</h3>
+        <span class="cnt">3 / 3</span>
+      </div>
+      <div class="cards"><article class="card" data-no="03">
+    <div class="num">03<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">自己PRを作成しよう</h4>
+      <p class="desc">自己PRの方向性を決めたいときや、最初のたたき台を作りたいときに使いやすいGPTです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="自己PR"></span>自己PR</span>
+        <span class="tag">#たたき台</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68ca40c8f5a88191afff5f654ef36d83" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article><article class="card" data-no="04">
+    <div class="num">04<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">自己PRを作成しよう（強みから作成）</h4>
+      <p class="desc">自分の強みを起点にして、自己PRを自然な流れでまとめたい場合に向いています。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="自己PR"></span>自己PR</span>
+        <span class="tag">#強み起点</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68ca34de36048191a165d1a9ebb52e52" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article><article class="card" data-no="05">
+    <div class="num">05<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">自己PR添削〜整理してから考える</h4>
+      <p class="desc">いきなり完成形を作るのではなく、内容整理から丁寧に進めたい人向けのGPTです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="自己PR"></span>自己PR</span>
+        <span class="tag">#添削</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-D56tiOmlc" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section><section class="section" data-screen-label="03 志望動機">
+      <div class="sec-head">
+        <span class="pre">Cat 03</span>
+        <h3><span class="hdot" data-cat="志望動機"></span>志望動機</h3>
+        <span class="cnt">2 / 2</span>
+      </div>
+      <div class="cards"><article class="card" data-no="06">
+    <div class="num">06<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">動機作成面談</h4>
+      <p class="desc">対話形式で考えを整理しながら、志望動機の材料を引き出していきたいときに便利です。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="志望動機"></span>志望動機</span>
+        <span class="tag">#対話形式</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-67a95eeef57c8191a1563bf9b1ddad72" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article><article class="card" data-no="07">
+    <div class="num">07<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">志望動機作成</h4>
+      <p class="desc">企業理解と自分の経験をつなげながら、伝わりやすい志望動機へ整えるためのGPTです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="志望動機"></span>志望動機</span>
+        <span class="tag">#統合</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-69e4804935308191bb396cb9601dfabf-es-zhi-wang-dong-ji-zuo-cheng" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section><section class="section" data-screen-label="04 企業">
+      <div class="sec-head">
+        <span class="pre">Cat 04</span>
+        <h3><span class="hdot" data-cat="企業"></span>企業</h3>
+        <span class="cnt">2 / 2</span>
+      </div>
+      <div class="cards"><article class="card" data-no="08">
+    <div class="num">08<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">企業研究と選考対策</h4>
+      <p class="desc">企業研究と選考準備をまとめて進めたいときに、全体像を整理しやすいGPTです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="企業"></span>企業</span>
+        <span class="tag">#全体像</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-zQCZgBQU3" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article><article class="card" data-no="09">
+    <div class="num">09<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">企業名から経営戦略と人材育成情報を収集</h4>
+      <p class="desc">企業理解を深めるために、経営戦略や人材育成の視点から情報を整理したい方向けです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="企業"></span>企業</span>
+        <span class="tag">#リサーチ</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68c0d98ccb58819182dda660bd46bf29" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section><section class="section" data-screen-label="05 文章構築">
+      <div class="sec-head">
+        <span class="pre">Cat 05</span>
+        <h3><span class="hdot" data-cat="文章構築"></span>文章構築</h3>
+        <span class="cnt">1 / 1</span>
+      </div>
+      <div class="cards"><article class="card" data-no="10">
+    <div class="num">10<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">SDS法とPREP法に書き換える</h4>
+      <p class="desc">文章を構造化し、わかりやすく論理的に伝える形へ整えたいときに役立ちます。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="文章構築"></span>文章構築</span>
+        <span class="tag">#構造化</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68d6650456508191ae30ad4bb764ae06-sdsfa-toprepfa-nishu-kihuan-eru" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section><section class="section" data-screen-label="06 エピソード">
+      <div class="sec-head">
+        <span class="pre">Cat 06</span>
+        <h3><span class="hdot" data-cat="エピソード"></span>エピソード</h3>
+        <span class="cnt">2 / 2</span>
+      </div>
+      <div class="cards"><article class="card" data-no="11">
+    <div class="num">11<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">学ポタ（学業で伸びるポータブルスキル）発掘コーチ</h4>
+      <p class="desc">学業経験の中から、就活で活かせる汎用的な強みやスキルを見つけたいときに適しています。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="エピソード"></span>エピソード</span>
+        <span class="tag">#スキル発掘</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68d54ae0f448819184ba9e7f79ac65e9-xue-hotafa-jue-koti" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article><article class="card" data-no="12">
+    <div class="num">12<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">就活用エピソード深堀</h4>
+      <p class="desc">面接やESで使える具体例を深く掘り下げ、説得力のある話にしていきたい人向けです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="エピソード"></span>エピソード</span>
+        <span class="tag">#具体例</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-68dcd70350888191adb877d88aabf578" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section><section class="section" data-screen-label="07 GD・GW">
+      <div class="sec-head">
+        <span class="pre">Cat 07</span>
+        <h3><span class="hdot" data-cat="GD・GW"></span>GD・GW</h3>
+        <span class="cnt">1 / 1</span>
+      </div>
+      <div class="cards"><article class="card" data-no="13">
+    <div class="num">13<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">論理的思考力を高めるトレーニング</h4>
+      <p class="desc">GD対策や面接準備として、論理的に考え伝える力を鍛えたいときに活用しやすいGPTです。</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="GD・GW"></span>GD・GW</span>
+        <span class="tag">#思考訓練</span>
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav " title="お気に入り" data-act="fav"><svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"></path></svg></button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"></rect><path d="M5 15V5a1 1 0 0 1 1-1h10"></path></svg></button>
+      <a class="open-btn" href="https://chatgpt.com/g/g-DHPYWjJvs-lun-li-de-si-kao-li-wogao-merutoreninku" target="_blank" rel="noopener">開く <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"></path></svg></a>
+    </div>
+  </article></div>
+    </section></div>
+
+      <div class="footer">
+        <div>SHUKATSU GPTs INDEX · VOL.01</div>
+        <div>Press · ⌘K to search · G to toggle view</div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Tweaks -->
+  <div class="tweaks open" id="tweaks">
+    <header data-cc-id="cc-7">
+      <h4>Tweaks</h4>
+      <button id="tweaksClose" style="color:inherit">✕</button>
+    </header>
+    <div class="body" data-cc-id="cc-8">
+      <div class="row" data-cc-id="cc-9">
+        <label data-cc-id="cc-24">Density</label>
+        <div class="seg" data-tweak="density">
+          <button data-val="cozy" class="" data-cc-id="cc-10">Cozy</button>
+          <button data-val="compact" data-cc-id="cc-25">Compact</button>
+        </div>
+      </div>
+      <div class="row">
+        <label data-cc-id="cc-11">Headings</label>
+        <div class="seg" data-tweak="serif" data-cc-id="cc-17">
+          <button data-val="serif" class="" data-cc-id="cc-12">Serif (明朝)</button>
+          <button data-val="sans" class="on" data-cc-id="cc-26">Sans (ゴシック)</button>
+        </div>
+      </div>
+      <div class="row" data-cc-id="cc-14">
+        <label data-cc-id="cc-13">Accent</label>
+        <div class="swatches" id="swatches" data-cc-id="cc-16">
+          <button data-color="#b14b2c" style="background:#b14b2c" class="on" title="柿"></button>
+          <button data-color="#5b6e3d" style="background:#5b6e3d" title="抹茶"></button>
+          <button data-color="#3a6b8c" style="background:#3a6b8c" title="藍"></button>
+          <button data-color="#7a4a8c" style="background:#7a4a8c" title="菖蒲" data-cc-id="cc-15"></button>
+          <button data-color="#1a1714" style="background:#1a1714" title="墨" data-cc-id="cc-27"></button>
+        </div>
+      </div>
+      <div class="row" data-cc-id="cc-29">
+        <label data-cc-id="cc-28">Paper Tone</label>
+        <div class="seg" data-tweak="paper">
+          <button data-val="warm" class="on">Warm</button>
+          <button data-val="cool" data-cc-id="cc-30">Cool</button>
+          <button data-val="ink">Ink (Dark)</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+<script>
+/* ====== Data ====== */
+const DATA = [
+  { no:"01", cat:"ガクチカ",   name:"ガクチカを作ろう１",                desc:"経験の棚卸しから、エントリーシートや面接で使いやすい形に整理したい方向けです。", url:"https://chatgpt.com/g/g-68eb64d144fc819190ecbffaf5219f44", tag:"棚卸し" },
+  { no:"02", cat:"ガクチカ",   name:"ガクチカを作ろう２",                desc:"別の切り口で内容を深掘りし、具体性や説得力を高めたいときに使いやすいGPTです。", url:"https://chatgpt.com/g/g-68ca51239f408191a757c5d549b0b88d", tag:"深掘り" },
+  { no:"03", cat:"自己PR",     name:"自己PRを作成しよう",                desc:"自己PRの方向性を決めたいときや、最初のたたき台を作りたいときに使いやすいGPTです。", url:"https://chatgpt.com/g/g-68ca40c8f5a88191afff5f654ef36d83", tag:"たたき台" },
+  { no:"04", cat:"自己PR",     name:"自己PRを作成しよう（強みから作成）", desc:"自分の強みを起点にして、自己PRを自然な流れでまとめたい場合に向いています。", url:"https://chatgpt.com/g/g-68ca34de36048191a165d1a9ebb52e52", tag:"強み起点" },
+  { no:"05", cat:"自己PR",     name:"自己PR添削〜整理してから考える",     desc:"いきなり完成形を作るのではなく、内容整理から丁寧に進めたい人向けのGPTです。", url:"https://chatgpt.com/g/g-D56tiOmlc", tag:"添削" },
+  { no:"06", cat:"志望動機",   name:"動機作成面談",                      desc:"対話形式で考えを整理しながら、志望動機の材料を引き出していきたいときに便利です。", url:"https://chatgpt.com/g/g-67a95eeef57c8191a1563bf9b1ddad72", tag:"対話形式" },
+  { no:"07", cat:"志望動機",   name:"志望動機作成",                      desc:"企業理解と自分の経験をつなげながら、伝わりやすい志望動機へ整えるためのGPTです。", url:"https://chatgpt.com/g/g-69e4804935308191bb396cb9601dfabf-es-zhi-wang-dong-ji-zuo-cheng", tag:"統合" },
+  { no:"08", cat:"企業",       name:"企業研究と選考対策",                desc:"企業研究と選考準備をまとめて進めたいときに、全体像を整理しやすいGPTです。", url:"https://chatgpt.com/g/g-zQCZgBQU3", tag:"全体像" },
+  { no:"09", cat:"企業",       name:"企業名から経営戦略と人材育成情報を収集", desc:"企業理解を深めるために、経営戦略や人材育成の視点から情報を整理したい方向けです。", url:"https://chatgpt.com/g/g-68c0d98ccb58819182dda660bd46bf29", tag:"リサーチ" },
+  { no:"10", cat:"文章構築",   name:"SDS法とPREP法に書き換える",          desc:"文章を構造化し、わかりやすく論理的に伝える形へ整えたいときに役立ちます。", url:"https://chatgpt.com/g/g-68d6650456508191ae30ad4bb764ae06-sdsfa-toprepfa-nishu-kihuan-eru", tag:"構造化" },
+  { no:"11", cat:"エピソード", name:"学ポタ（学業で伸びるポータブルスキル）発掘コーチ", desc:"学業経験の中から、就活で活かせる汎用的な強みやスキルを見つけたいときに適しています。", url:"https://chatgpt.com/g/g-68d54ae0f448819184ba9e7f79ac65e9-xue-hotafa-jue-koti", tag:"スキル発掘" },
+  { no:"12", cat:"エピソード", name:"就活用エピソード深堀",              desc:"面接やESで使える具体例を深く掘り下げ、説得力のある話にしていきたい人向けです。", url:"https://chatgpt.com/g/g-68dcd70350888191adb877d88aabf578", tag:"具体例" },
+  { no:"13", cat:"GD・GW",     name:"論理的思考力を高めるトレーニング",   desc:"GD対策や面接準備として、論理的に考え伝える力を鍛えたいときに活用しやすいGPTです。", url:"https://chatgpt.com/g/g-DHPYWjJvs-lun-li-de-si-kao-li-wogao-merutoreninku", tag:"思考訓練" },
+];
+
+const CAT_ORDER = ["ガクチカ","自己PR","志望動機","企業","文章構築","エピソード","GD・GW"];
+
+/* ====== State ====== */
+const state = {
+  view: localStorage.getItem('view') || 'list',
+  filter: '', // category
+  q: '',
+  favOnly: false,
+  favs: new Set(JSON.parse(localStorage.getItem('favs') || '[]')),
+  tweaks: JSON.parse(localStorage.getItem('tweaks') || '{}'),
+};
+
+/* ====== Render: sidebar ====== */
+function renderCats(){
+  const counts = {};
+  DATA.forEach(d => counts[d.cat] = (counts[d.cat]||0)+1);
+  const wrap = document.getElementById('catNav');
+  wrap.innerHTML = '';
+  const all = document.createElement('div');
+  all.className = 'cat-row' + (state.filter==='' ? ' active':'');
+  all.innerHTML = `<span class="num">00</span><span class="name">All Entries</span><span class="count">${DATA.length}</span>`;
+  all.onclick = ()=>{ state.filter=''; render(); };
+  wrap.appendChild(all);
+  CAT_ORDER.forEach((c,i)=>{
+    const row = document.createElement('div');
+    row.className = 'cat-row' + (state.filter===c ? ' active':'');
+    row.innerHTML = `<span class="num"><span class="cdot" data-cat="${c}"></span>${String(i+1).padStart(2,'0')}</span><span class="name">${c}</span><span class="count">${counts[c]||0}</span>`;
+    row.onclick = ()=>{ state.filter=(state.filter===c?'':c); render(); };
+    wrap.appendChild(row);
+  });
+}
+
+/* ====== Render: chips ====== */
+function renderChips(){
+  const wrap = document.getElementById('chips');
+  wrap.innerHTML = '';
+  const counts = {};
+  DATA.forEach(d => counts[d.cat] = (counts[d.cat]||0)+1);
+  const allBtn = document.createElement('button');
+  allBtn.className = 'chip' + (state.filter==='' ? ' on':'');
+  allBtn.innerHTML = `すべて <span class="n">${DATA.length}</span>`;
+  allBtn.onclick = ()=>{ state.filter=''; render(); };
+  wrap.appendChild(allBtn);
+  CAT_ORDER.forEach(c => {
+    const b = document.createElement('button');
+    b.className = 'chip' + (state.filter===c ? ' on':'');
+    b.innerHTML = `<span class="cdot" data-cat="${c}"></span>${c} <span class="n">${counts[c]||0}</span>`;
+    b.onclick = ()=>{ state.filter=(state.filter===c?'':c); render(); };
+    wrap.appendChild(b);
+  });
+}
+
+/* ====== Filter logic ====== */
+function getVisible(){
+  let v = DATA;
+  if (state.filter) v = v.filter(d => d.cat === state.filter);
+  if (state.favOnly) v = v.filter(d => state.favs.has(d.no));
+  if (state.q.trim()){
+    const q = state.q.toLowerCase();
+    v = v.filter(d =>
+      d.name.toLowerCase().includes(q) ||
+      d.desc.toLowerCase().includes(q) ||
+      d.cat.toLowerCase().includes(q) ||
+      (d.tag||'').toLowerCase().includes(q)
+    );
+  }
+  return v;
+}
+
+/* ====== Render: content ====== */
+function svgIcon(name){
+  const icons = {
+    star: '<svg viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z" fill="none"/></svg>',
+    starOn: '<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 3l2.6 5.8 6.4.6-4.8 4.4 1.4 6.2L12 17l-5.6 3 1.4-6.2L3 9.4l6.4-.6L12 3z"/></svg>',
+    copy: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7"><rect x="9" y="9" width="11" height="11" rx="1.5"/><path d="M5 15V5a1 1 0 0 1 1-1h10"/></svg>',
+    arrow: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M5 12h14m-5-5 5 5-5 5"/></svg>',
+  };
+  return icons[name];
+}
+
+function cardEl(item){
+  const isFav = state.favs.has(item.no);
+  const el = document.createElement('article');
+  el.className = 'card';
+  el.dataset.no = item.no;
+  el.innerHTML = `
+    <div class="num">${item.no}<small>No.</small></div>
+    <div class="body">
+      <h4 class="title">${item.name}</h4>
+      <p class="desc">${item.desc}</p>
+      <div class="tagline">
+        <span class="tag"><span class="sw" data-cat="${item.cat}"></span>${item.cat}</span>
+        ${item.tag ? `<span class="tag">#${item.tag}</span>` : ''}
+      </div>
+    </div>
+    <div class="actions">
+      <button class="icon-btn fav ${isFav?'on':''}" title="お気に入り" data-act="fav">${isFav?svgIcon('starOn'):svgIcon('star')}</button>
+      <button class="icon-btn" title="リンクをコピー" data-act="copy">${svgIcon('copy')}</button>
+      <a class="open-btn" href="${item.url}" target="_blank" rel="noopener">開く ${svgIcon('arrow')}</a>
+    </div>
+  `;
+  el.querySelector('[data-act="fav"]').onclick = (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    if (state.favs.has(item.no)) state.favs.delete(item.no); else state.favs.add(item.no);
+    localStorage.setItem('favs', JSON.stringify([...state.favs]));
+    render();
+  };
+  el.querySelector('[data-act="copy"]').onclick = async (e)=>{
+    e.preventDefault(); e.stopPropagation();
+    try{ await navigator.clipboard.writeText(item.url); toast('LINK COPIED'); }
+    catch{ toast('COPY FAILED'); }
+  };
+  return el;
+}
+
+function render(){
+  renderCats();
+  renderChips();
+  const main = document.getElementById('content');
+  main.innerHTML = '';
+  document.body.classList.toggle('grid-view', state.view === 'grid');
+  document.querySelectorAll('#viewToggle button').forEach(b => b.classList.toggle('on', b.dataset.view===state.view));
+  document.getElementById('favOnlyBtn').classList.toggle('on', state.favOnly);
+  document.getElementById('favOnlyBtn').style.background = state.favOnly ? 'var(--ink)' : 'var(--paper)';
+  document.getElementById('favOnlyBtn').style.color = state.favOnly ? 'var(--paper)' : 'var(--ink-3)';
+
+  const visible = getVisible();
+  document.getElementById('metaCount').textContent = visible.length;
+
+  if (visible.length === 0){
+    main.innerHTML = `<div class="empty">該当するGPTが見つかりません。<small>キーワードまたはフィルタを変えてみてください</small></div>`;
+    return;
+  }
+
+  // Group by category, preserving CAT_ORDER
+  const groups = {};
+  visible.forEach(d => { (groups[d.cat] = groups[d.cat] || []).push(d); });
+
+  CAT_ORDER.forEach((cat, i) => {
+    if (!groups[cat]) return;
+    const sec = document.createElement('section');
+    sec.className = 'section';
+    sec.dataset.screenLabel = `${String(i+1).padStart(2,'0')} ${cat}`;
+    sec.innerHTML = `
+      <div class="sec-head">
+        <span class="pre">Cat ${String(i+1).padStart(2,'0')}</span>
+        <h3><span class="hdot" data-cat="${cat}"></span>${cat}</h3>
+        <span class="cnt">${groups[cat].length} / ${DATA.filter(d=>d.cat===cat).length}</span>
+      </div>
+      <div class="cards"></div>
+    `;
+    const cardsWrap = sec.querySelector('.cards');
+    groups[cat].forEach(d => cardsWrap.appendChild(cardEl(d)));
+    main.appendChild(sec);
+  });
+}
+
+/* ====== Toast ====== */
+let toastT;
+function toast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(toastT);
+  toastT = setTimeout(()=> t.classList.remove('show'), 1600);
+}
+
+/* ====== Wire UI ====== */
+document.getElementById('search').addEventListener('input', e => { state.q = e.target.value; render(); });
+document.getElementById('viewToggle').addEventListener('click', e => {
+  if (e.target.dataset.view){ state.view = e.target.dataset.view; localStorage.setItem('view', state.view); render(); }
+});
+document.getElementById('favOnlyBtn').onclick = ()=>{ state.favOnly = !state.favOnly; render(); };
+
+/* Keyboard */
+let cursor = -1;
+document.addEventListener('keydown', e => {
+  const inField = ['INPUT','TEXTAREA'].includes(document.activeElement.tagName);
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k'){
+    e.preventDefault(); document.getElementById('search').focus();
+    return;
+  }
+  if (inField) return;
+  if (e.key === 'g' || e.key === 'G'){
+    state.view = state.view === 'list' ? 'grid' : 'list';
+    localStorage.setItem('view', state.view); render();
+  }
+  if (e.key === 'j' || e.key === 'k'){
+    const cards = [...document.querySelectorAll('.card')];
+    if (!cards.length) return;
+    cursor = Math.max(0, Math.min(cards.length-1, cursor + (e.key==='j' ? 1 : -1)));
+    cards.forEach(c => c.style.outline = '');
+    const c = cards[cursor];
+    c.style.outline = '2px solid var(--accent)';
+    c.style.outlineOffset = '4px';
+    c.scrollIntoView({block:'center', behavior:'smooth'});
+  }
+  if (e.key === 'Enter' && cursor >= 0){
+    const cards = [...document.querySelectorAll('.card')];
+    const c = cards[cursor];
+    if (c) c.querySelector('.open-btn')?.click();
+  }
+});
+
+/* Show ⌘ vs Ctrl */
+const isMac = /mac/i.test(navigator.platform);
+document.getElementById('searchKbd').textContent = isMac ? '⌘K' : 'Ctrl K';
+
+/* ====== Tweaks ====== */
+const tweaksPanel = document.getElementById('tweaks');
+document.getElementById('tweaksBtn').onclick = ()=> tweaksPanel.classList.toggle('open');
+document.getElementById('tweaksClose').onclick = ()=> tweaksPanel.classList.remove('open');
+
+function applyTweaks(){
+  const t = state.tweaks;
+  // density
+  document.body.classList.toggle('compact', t.density === 'compact');
+  // serif
+  document.body.classList.toggle('no-serif', t.serif === 'sans');
+  // accent
+  if (t.accent){
+    document.documentElement.style.setProperty('--accent', t.accent);
+  }
+  // paper
+  const root = document.documentElement;
+  if (t.paper === 'cool'){
+    root.style.setProperty('--paper','#eef0ee');
+    root.style.setProperty('--paper-2','#e3e7e3');
+    root.style.setProperty('--paper-3','#d6dbd6');
+    root.style.setProperty('--rule','#c8cec8');
+    root.style.setProperty('--rule-2','#b4bcb4');
+  } else if (t.paper === 'ink'){
+    root.style.setProperty('--paper','#1a1714');
+    root.style.setProperty('--paper-2','#241f1a');
+    root.style.setProperty('--paper-3','#2e2820');
+    root.style.setProperty('--ink','#f1ece2');
+    root.style.setProperty('--ink-2','#cfc6b3');
+    root.style.setProperty('--ink-3','#9c9382');
+    root.style.setProperty('--rule','#3a342c');
+    root.style.setProperty('--rule-2','#4a4239');
+  } else {
+    // warm (default) — reset
+    root.style.setProperty('--paper','#f4efe6');
+    root.style.setProperty('--paper-2','#ece5d6');
+    root.style.setProperty('--paper-3','#e2d9c5');
+    root.style.setProperty('--ink','#1a1714');
+    root.style.setProperty('--ink-2','#3a342c');
+    root.style.setProperty('--ink-3','#6b6359');
+    root.style.setProperty('--rule','#cfc6b3');
+    root.style.setProperty('--rule-2','#bdb39e');
+  }
+  // sync seg buttons
+  document.querySelectorAll('.tweaks .seg').forEach(seg => {
+    const key = seg.dataset.tweak;
+    const val = t[key];
+    seg.querySelectorAll('button').forEach(b => b.classList.toggle('on', b.dataset.val === val));
+  });
+  document.querySelectorAll('#swatches button').forEach(b => b.classList.toggle('on', b.dataset.color === (t.accent||'#b14b2c')));
+}
+document.querySelectorAll('.tweaks .seg').forEach(seg => {
+  seg.addEventListener('click', e => {
+    if (!e.target.dataset.val) return;
+    state.tweaks[seg.dataset.tweak] = e.target.dataset.val;
+    localStorage.setItem('tweaks', JSON.stringify(state.tweaks));
+    applyTweaks();
+  });
+});
+document.getElementById('swatches').addEventListener('click', e => {
+  if (!e.target.dataset.color) return;
+  state.tweaks.accent = e.target.dataset.color;
+  localStorage.setItem('tweaks', JSON.stringify(state.tweaks));
+  applyTweaks();
+});
+
+/* ====== Edit-mode tweaks ====== */
+window.addEventListener('message', (e) => {
+  if (e.data?.type === '__activate_edit_mode'){ tweaksPanel.classList.add('open'); }
+  if (e.data?.type === '__deactivate_edit_mode'){ tweaksPanel.classList.remove('open'); }
+});
+window.parent.postMessage({type:'__edit_mode_available'}, '*');
+
+/* ====== Init ====== */
+applyTweaks();
+render();
+</script>
+
+
+</body></html>
