@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="会議を録音し、リアルタイムで文字起こし、AIが議事録をMarkdownで自動生成するWebアプリ">
+  <title>会議記録アプリ - MeetingScribe</title>
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📝</text></svg>">
+</head>
+<body>
+  <div class="app-container">
+
+    <!-- ブラウザ警告 -->
+    <div id="browserWarning" class="browser-warning">
+      ⚠️ このブラウザはWeb Speech APIに完全対応していません。Chrome または Edge の使用を推奨します。
+    </div>
+
+    <!-- ======== ヘッダー ======== -->
+    <header class="app-header">
+      <div class="app-logo">
+        <div class="app-logo-icon">📝</div>
+        <div>
+          <h1>MeetingScribe</h1>
+          <div class="subtitle">AI議事録アシスタント</div>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button id="historyBtn" class="btn btn-secondary" title="過去の記録">
+          📚 履歴
+        </button>
+        <button id="clearSessionBtn" class="btn btn-secondary" title="セッションをクリア">
+          🗑 クリア
+        </button>
+        <button id="settingsBtn" class="btn btn-secondary btn-icon" title="設定">
+          ⚙️
+        </button>
+      </div>
+    </header>
+
+    <!-- ======== 会議情報 ======== -->
+    <div class="card" style="margin-bottom: 20px;">
+      <div class="card-header">
+        <h2><span class="icon">📋</span> 会議情報</h2>
+      </div>
+      <div class="card-body">
+        <div class="meeting-info-grid">
+          <div class="form-group">
+            <label class="form-label" for="meetingTitle">会議名</label>
+            <input type="text" id="meetingTitle" class="form-input" placeholder="例: 週次定例ミーティング">
+          </div>
+          <div class="form-group">
+            <label class="form-label" for="meetingDate">日時</label>
+            <input type="datetime-local" id="meetingDate" class="form-input">
+          </div>
+          <div class="form-group full-width">
+            <label class="form-label" for="meetingParticipants">参加者</label>
+            <input type="text" id="meetingParticipants" class="form-input" placeholder="例: 田中、佐藤、鈴木">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== メインコンテンツ ======== -->
+    <div class="main-content">
+
+      <!-- 左パネル: 録音 + 文字起こし -->
+      <div class="left-panel">
+
+        <!-- 録音セクション -->
+        <div class="card">
+          <div class="card-header">
+            <h2><span class="icon">🎤</span> 録音</h2>
+            <div class="recorder-status">
+              <span id="statusDot" class="status-dot"></span>
+              <span id="statusText">待機中</span>
+            </div>
+          </div>
+          <div class="recorder-controls">
+            <div class="recorder-timer" id="recordTimer">00:00:00</div>
+
+            <div class="record-btn-container">
+              <button id="recordBtn" class="record-btn" title="録音開始">
+                <span id="recordBtnIcon">🎤</span>
+              </button>
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring"></div>
+              <div class="pulse-ring"></div>
+            </div>
+
+            <div class="recorder-actions">
+              <button id="pauseBtn" class="btn btn-secondary" disabled>
+                ⏸ 一時停止
+              </button>
+              <button id="stopBtn" class="btn btn-danger" disabled>
+                ⏹ 停止
+              </button>
+            </div>
+
+            <div class="waveform-container">
+              <canvas id="waveformCanvas" class="waveform-canvas"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- 文字起こしセクション -->
+        <div class="card">
+          <div class="card-header">
+            <h2><span class="icon">📄</span> リアルタイム文字起こし</h2>
+            <select id="langSelect" class="lang-select">
+              <option value="ja-JP" selected>日本語</option>
+              <option value="en-US">English</option>
+              <option value="zh-CN">中文</option>
+              <option value="ko-KR">한국어</option>
+            </select>
+          </div>
+          <div class="card-body">
+            <div id="transcriptionBody" class="transcription-container">
+              <div class="transcription-empty">
+                <span class="icon">🎧</span>
+                <p>録音を開始すると、ここにリアルタイムで<br>文字起こしが表示されます</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 右パネル: 議事録 -->
+      <div class="right-panel">
+
+        <!-- 議事録セクション -->
+        <div class="card" style="flex: 1;">
+          <div class="card-header">
+            <h2><span class="icon">✨</span> AI議事録</h2>
+            <div class="generate-section">
+              <button id="generateBtn" class="btn btn-primary">
+                🤖 議事録を生成
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="minutesBody" class="minutes-container">
+              <div class="minutes-empty">
+                <span class="icon">📝</span>
+                <p>録音完了後、「議事録を生成」ボタンを押すと<br>AIが自動で議事録を作成します</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- エクスポートセクション -->
+        <div class="export-bar">
+          <button id="exportMinutesBtn" class="btn btn-primary" style="flex: 1;">
+            📥 議事録 (.md)
+          </button>
+          <button id="exportTranscriptBtn" class="btn btn-secondary" style="flex: 1;">
+            📥 文字起こし (.md)
+          </button>
+          <button id="exportAudioBtn" class="btn btn-secondary" style="flex: 1;">
+            🔊 音声ファイル
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 設定モーダル ======== -->
+  <div id="settingsModal" class="modal-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h2>⚙️ 設定</h2>
+        <button id="closeSettingsBtn" class="btn btn-icon btn-secondary">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="form-group">
+          <label class="form-label" for="apiKeyInput">Gemini API キー</label>
+          <input type="password" id="apiKeyInput" class="form-input" placeholder="AIzaSy...">
+          <small style="color: var(--text-muted); font-size: 0.7rem; margin-top: 4px;">
+            APIキーはブラウザのローカルストレージにのみ保存され、外部サーバーには送信されません。
+            <br>
+            <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener" style="color: var(--accent-purple);">
+              Google AI Studio でAPIキーを取得 →
+            </a>
+          </small>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button id="clearApiKeyBtn" class="btn btn-danger">🗑 削除</button>
+        <button id="saveSettingsBtn" class="btn btn-primary">💾 保存</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 履歴モーダル ======== -->
+  <div id="historyModal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2>📚 過去の記録</h2>
+        <button id="closeHistoryBtn" class="btn btn-icon btn-secondary">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="historyList" class="history-list">
+          <div class="history-empty">
+            <span class="icon">📭</span>
+            <p>保存された記録はありません</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== 履歴詳細モーダル ======== -->
+  <div id="historyDetailModal" class="modal-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h2 id="historyDetailTitle">📄 記録の詳細</h2>
+        <button id="closeHistoryDetailBtn" class="btn btn-icon btn-secondary">✕</button>
+      </div>
+      <div class="modal-body" id="historyDetailBody" style="max-height: 60vh; overflow-y: auto;">
+      </div>
+      <div class="modal-footer">
+        <button id="historyDetailDeleteBtn" class="btn btn-danger">🗑 削除</button>
+        <button id="historyDetailRestoreBtn" class="btn btn-primary">📂 復元して使用</button>
+        <button id="historyDetailExportBtn" class="btn btn-success">📥 MDダウンロード</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ======== Toast通知 ======== -->
+  <div id="toastContainer" class="toast-container"></div>
+
+  <!-- ======== Scripts ======== -->
+  <script src="js/recorder.js"></script>
+  <script src="js/transcriber.js"></script>
+  <script src="js/gemini.js"></script>
+  <script src="js/exporter.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
